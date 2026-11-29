@@ -360,7 +360,8 @@
         flatpickr("#selectedDate", {
             dateFormat: "d-m-Y",
             allowInput: @(isCustomer ? "false" : "true"),
-            clickOpens: @(isCustomer ? "false" : "true")
+            clickOpens: @(isCustomer ? "false" : "true"),
+            disableMobile: true
         });
     </script>
 }

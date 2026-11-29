@@ -210,7 +210,46 @@
             <h2 id="dailyOrdersHeading">Orders for @Model.ReportDate.ToString("dd-MM-yyyy")</h2>
             <span class="text-muted small">@Model.OrderCount order(s)</span>
         </div>
-        <div class="table-responsive">
+        <div class="d-md-none mb-3">
+            @if (Model.Orders.Count > 0)
+            {
+                foreach (var order in Model.Orders)
+                {
+                    <article class="dashboard-stat mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <div class="fw-semibold">Order #@order.Ord_No</div>
+                                <div class="small text-muted">@order.Ord_Date.ToString("dd-MM-yyyy")</div>
+                            </div>
+                            <span class="small text-end">@(order.Customer?.CustName ?? "-")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Quantity</span>
+                            <span>@order.TotalQty.ToString("N2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Amount</span>
+                            <span class="fw-semibold">₹@order.TotalAmount.ToString("N2")</span>
+                        </div>
+                        <a asp-controller="Order_HDR" asp-action="Edit"
+                           asp-route-ordNo="@order.Ord_No" asp-route-customerId="@order.CustomerId"
+                           class="btn btn-outline-success btn-sm w-100 mt-3">View order</a>
+                    </article>
+                }
+                <div class="d-flex justify-content-between align-items-center border rounded p-3 mt-3 fw-semibold">
+                    <span>Daily total</span>
+                    <span class="text-end">@Model.TotalQuantity.ToString("N2") qty<br />₹@Model.TotalSales.ToString("N2")</span>
+                </div>
+            }
+            else
+            {
+                <div class="py-5 text-center text-muted">
+                    No orders found for @Model.ReportDate.ToString("dd-MM-yyyy").
+                </div>
+            }
+        </div>
+
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-hover align-middle dashboard-table">
                 <thead class="table-light">
                     <tr>
