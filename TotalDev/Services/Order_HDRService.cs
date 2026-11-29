@@ -61,6 +61,22 @@ public class Order_HDRService(AppDbContext db)
                 o.CustomerId == customerId);
     }
 
+    public Task<Order_HDR?> GetCustomerOrderForDateAsync(int customerId, DateTime orderDate)
+    {
+        var startDate = orderDate.Date;
+        var endDate = startDate.AddDays(1);
+
+        return db.Orders
+            .AsNoTracking()
+            .Include(o => o.Items)
+            .Where(o =>
+                o.CustomerId == customerId &&
+                o.Ord_Date >= startDate &&
+                o.Ord_Date < endDate)
+            .OrderByDescending(o => o.Ord_No)
+            .FirstOrDefaultAsync();
+    }
+
     // GET ORDER DETAILS
     public async Task<List<Order_Details>> GetOrderDetailsAsync(int ordNo, int Cust_Id)
     {

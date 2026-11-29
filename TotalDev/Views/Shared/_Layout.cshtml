@@ -13,8 +13,10 @@
     var isAdmin = string.Equals(userRole, "Admin", StringComparison.OrdinalIgnoreCase);
     var isCustomer = string.Equals(userRole, "Customer", StringComparison.OrdinalIgnoreCase);
 
-    var isLoginPage = controllerName == "Account"
-                      && actionName == "Login";
+    var isLoginPage = string.Equals(actionName, "Login", StringComparison.OrdinalIgnoreCase)
+                      && (string.Equals(controllerName, "Account", StringComparison.OrdinalIgnoreCase)
+                          || string.Equals(controllerName, "Home", StringComparison.OrdinalIgnoreCase)
+                          || string.Equals(controllerName, "Customer", StringComparison.OrdinalIgnoreCase));
 
     ViewData["Title"] ??= "Home";
 }
@@ -42,8 +44,8 @@
 
     <style>
             :root {
-                /* Blue theme: primary, darker accent, and light tints */
-                --pd-green: #14532D; /* Primary brand - Forest Green */
+                /* Primary brand colors */
+                --pd-green: #14532D;
                 --pd-dark-green: #166534; /* Primary button hover / darker accent - Deep Green */
                 --pd-secondary: #16A34A; /* Secondary fresh green */
                 --pd-primary-bg: #FFFFFF; /* Primary background - White */
@@ -56,7 +58,63 @@
                 --pd-success: #15803D; /* Success messages */
                 --pd-danger: #DC2626; /* Sale / discount labels */
                 --pd-sidebar-text: #f7fbff; /* off-white for sidebar text */
-                --pd-sidebar-width: 250px;
+                --bs-primary: #14532D;
+                --bs-primary-rgb: 20, 83, 45;
+            }
+
+            .btn-primary,
+            .btn-success {
+                --bs-btn-bg: var(--pd-green);
+                --bs-btn-border-color: var(--pd-green);
+                --bs-btn-hover-bg: var(--pd-dark-green);
+                --bs-btn-hover-border-color: var(--pd-dark-green);
+                --bs-btn-active-bg: var(--pd-dark-green);
+                --bs-btn-active-border-color: var(--pd-dark-green);
+                --bs-btn-disabled-bg: #94a3b8;
+                --bs-btn-disabled-border-color: #94a3b8;
+            }
+
+            .btn-outline-primary {
+                --bs-btn-color: var(--pd-green);
+                --bs-btn-border-color: var(--pd-green);
+                --bs-btn-hover-bg: var(--pd-green);
+                --bs-btn-hover-border-color: var(--pd-green);
+                --bs-btn-active-bg: var(--pd-dark-green);
+                --bs-btn-active-border-color: var(--pd-dark-green);
+            }
+
+            .form-control:focus,
+            .form-select:focus {
+                border-color: var(--pd-secondary);
+                box-shadow: 0 0 0 .2rem rgba(22, 163, 74, .18);
+            }
+
+            .text-success {
+                color: var(--pd-success) !important;
+            }
+
+            .card {
+                border-color: var(--pd-border);
+                border-radius: 12px;
+                box-shadow: 0 3px 12px rgba(30, 70, 42, .04);
+            }
+
+            .table > :not(caption) > * > * {
+                border-color: #e7eee8;
+            }
+
+            .table thead.table-light th,
+            .table tfoot.table-light th {
+                color: #435548;
+                background-color: #f0f7f1;
+            }
+
+            .table-dark {
+                --bs-table-bg: #14532D;
+                --bs-table-color: #fff;
+                --bs-table-border-color: #166534;
+                --bs-table-striped-bg: #166534;
+                --bs-table-hover-bg: #166534;
             }
 
             body {
@@ -173,10 +231,20 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
+                flex: 0 0 22px;
                 width: 22px;
-                font-size: 18px;
                 line-height: 1;
             }
+
+                .pd-nav-icon svg {
+                    width: 20px;
+                    height: 20px;
+                    fill: none;
+                    stroke: currentColor;
+                    stroke-width: 1.8;
+                    stroke-linecap: round;
+                    stroke-linejoin: round;
+                }
 
             .pd-sidebar-bottom {
                 margin-top: auto;
@@ -328,6 +396,20 @@
                 display: none;
             }
 
+            .pd-page-container,
+            .pd-main {
+                min-width: 0;
+            }
+
+            .table-responsive {
+                max-width: 100%;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table-responsive > .table {
+                margin-bottom: 0;
+            }
+
             /* Keep the login screen independent of the sidebar layout */
             body.pd-login-body {
                 background: #fff;
@@ -405,11 +487,44 @@
                 .pd-main {
                     min-height: calc(100vh - 110px);
                     margin-left: 0;
-                    padding: 20px 0;
+                    padding: 14px 0;
+                    overflow-x: clip;
                 }
 
                 .pd-page-container {
-                    padding: 0 14px;
+                    padding: 0 12px;
+                }
+
+                .pd-page-container .container,
+                .pd-page-container .container-fluid {
+                    max-width: 100%;
+                    padding-right: 0;
+                    padding-left: 0;
+                }
+
+                .pd-page-container .card-body {
+                    padding: 1rem;
+                }
+
+                .pd-page-container .table-responsive {
+                    margin-right: -1rem;
+                    margin-left: -1rem;
+                    padding-right: 1rem;
+                    padding-left: 1rem;
+                }
+
+                .pd-page-container .table-responsive > .table {
+                    min-width: 560px;
+                }
+
+                .pd-page-container .btn {
+                    white-space: normal;
+                }
+
+                .pd-page-container .form-control,
+                .pd-page-container .form-select,
+                .pd-page-container .btn:not(.btn-sm) {
+                    min-height: 44px;
                 }
 
                 .pd-page-heading h1 {
@@ -446,45 +561,45 @@
                 {
                     <a class="pd-nav-link @(controllerName == "Home" && actionName == "Index" ? "active" : "")"
                        asp-controller="Home" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">⌂</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /></svg></span>
                         <span>Dashboard</span>
                     </a>
 
                     <a class="pd-nav-link @(controllerName == "Products" ? "active" : "")"
                        asp-controller="Products" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">▤</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 7 8-4 8 4-8 4-8-4Z" /><path d="M4 7v10l8 4 8-4V7" /><path d="M12 11v10" /></svg></span>
                         <span>Item</span>
                     </a>
 
                     <a class="pd-nav-link @(controllerName == "Customer" ? "active" : "")"
                        asp-controller="Customer" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">♙</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20" /><path d="M16 5a3.5 3.5 0 0 1 0 6.8M18 14a5.5 5.5 0 0 1 3.5 5.1V20" /></svg></span>
                         <span>Customer</span>
                     </a>
                    
                     <a class="pd-nav-link @(controllerName == "Order_HDR" ? "active" : "")"
                        asp-controller="Order_HDR" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">♙</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H5V3h2Z" /><path d="M14 3v5h5M8 13h8M8 17h8" /></svg></span>
                         <span>Order HDR</span>
                     </a>
 
                     <a class="pd-nav-link @(controllerName == "User" ? "active" : "")"
                        asp-controller="User" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">♙</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg></span>
                         <span>User</span>
                     </a>
                 }
                 else
                 {
 
-                    <a class="pd-nav-link @(controllerName == "User" ? "active" : "")"
+                    <a class="pd-nav-link @(controllerName == "Customer" && actionName == "CustomerHome" ? "active" : "")"
                        asp-controller="Customer" asp-action="CustomerHome">
-                        <span class="pd-nav-icon" aria-hidden="true">♙</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7" /><path d="M5 9v12h14V9M9 21v-7h6v7" /></svg></span>
                         <span>Home</span>
                     </a>
-                    <a class="pd-nav-link @(controllerName == "User" ? "active" : "")"
+                    <a class="pd-nav-link @(controllerName == "Order_HDR" && actionName == "Index" ? "active" : "")"
                        asp-controller="Order_HDR" asp-action="Index">
-                        <span class="pd-nav-icon" aria-hidden="true">♙</span>
+                        <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6" /><circle cx="10" cy="21" r="1" /><circle cx="18" cy="21" r="1" /></svg></span>
                         <span>Order</span>
                     </a>
                 }
@@ -508,7 +623,7 @@
                 </div>
 
                 <a class="pd-logout" asp-controller="Home" asp-action="Logout">
-                    <span class="pd-nav-icon" aria-hidden="true">↪</span>
+                    <span class="pd-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg></span>
                     <span>Logout</span>
                 </a>
             </div>

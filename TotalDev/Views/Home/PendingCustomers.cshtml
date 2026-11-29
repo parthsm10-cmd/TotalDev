@@ -1,38 +1,218 @@
-﻿@model List<Customer>
+﻿@model List<TotalDev.Models.Customer>
 
-<h4>Pending Order Customers</h4>
+@{
+    ViewData["Title"] = "Pending Order Customers";
+}
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Sr.</th>
-            <th>Customer Name</th>
-            <th>Mobile Number</th>
-            <th>City</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @{
-            int sr = 1;
+@section Styles {
+    <style>
+        .pending-customers {
+            --pending-green: #14532d;
+            --pending-border: #e5e7eb;
+            max-width: 1180px;
+            margin: 0 auto;
         }
 
-        @foreach (var item in Model)
+        .pending-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .pending-heading h1 {
+            margin: 0 0 .35rem;
+            color: var(--pending-green);
+            font-size: clamp(1.45rem, 4vw, 1.9rem);
+            font-weight: 700;
+        }
+
+        .pending-heading p {
+            margin: 0;
+            color: #68736b;
+        }
+
+        .pending-panel {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--pending-border);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30, 70, 42, .04);
+        }
+
+        .pending-panel-header {
+            padding: 1rem 1.25rem;
+            color: var(--pending-green);
+            background: #f0f7f1;
+            border-bottom: 1px solid var(--pending-border);
+            font-weight: 700;
+        }
+
+        .pending-table {
+            min-width: 620px;
+            margin: 0;
+        }
+
+        .pending-table th {
+            color: #435548;
+            background: #f8fbf8;
+            font-size: .82rem;
+            white-space: nowrap;
+        }
+
+        .pending-table td {
+            vertical-align: middle;
+        }
+
+        .pending-customer-card {
+            padding: 1rem;
+            background: #fff;
+            border: 1px solid var(--pending-border);
+            border-radius: .75rem;
+        }
+
+        .pending-customer-card + .pending-customer-card {
+            margin-top: .75rem;
+        }
+
+        .pending-customer-card h2 {
+            margin: 0;
+            color: var(--pending-green);
+            font-size: 1rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .pending-index {
+            color: #fff;
+            background: var(--pending-green);
+        }
+
+        .pending-customer-card dl {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: .45rem .75rem;
+            margin: .75rem 0 0;
+            font-size: .9rem;
+        }
+
+        .pending-customer-card dt {
+            color: #68736b;
+            font-weight: 500;
+        }
+
+        .pending-customer-card dd {
+            margin: 0;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .pending-empty {
+            padding: 2.5rem 1rem;
+            color: #68736b;
+            text-align: center;
+        }
+
+        .pending-footer {
+            display: flex;
+            justify-content: flex-start;
+            margin-top: 1rem;
+        }
+
+        @@media (max-width: 575.98px) {
+            .pending-heading {
+                flex-direction: column;
+            }
+
+            .pending-heading .btn {
+                width: 100%;
+            }
+
+            .pending-panel-header {
+                padding: .9rem 1rem;
+            }
+        }
+    </style>
+}
+
+<div class="pending-customers">
+    <header class="pending-heading">
+        <div>
+            <h1>Pending Order Customers</h1>
+            <p>Customers who have not placed an order.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-success d-none d-sm-inline-flex">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            Back to Dashboard
+        </a>
+    </header>
+
+    <section class="pending-panel" aria-labelledby="pendingListHeading">
+        <div class="pending-panel-header" id="pendingListHeading">
+            Customer list
+        </div>
+
+        @if (Model != null && Model.Any())
         {
-            <tr>
-                <td>@sr</td>
-                <td>@item.CustName</td>
-                <td>@item.Mobile</td>
-                <td>@item.City</td>
-            </tr>
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover align-middle pending-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sr.</th>
+                            <th scope="col">Customer Name</th>
+                            <th scope="col">Mobile Number</th>
+                            <th scope="col">City</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var index = 0; index < Model.Count; index++)
+                        {
+                            var customer = Model[index];
+                            <tr>
+                                <td>@(index + 1)</td>
+                                <td class="fw-semibold">@customer.CustName</td>
+                                <td>@(string.IsNullOrWhiteSpace(customer.Mobile) ? "-" : customer.Mobile)</td>
+                                <td>@(string.IsNullOrWhiteSpace(customer.City) ? "-" : customer.City)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
 
-            sr++;
+            <div class="d-md-none p-3">
+                @for (var index = 0; index < Model.Count; index++)
+                {
+                    var customer = Model[index];
+                    <article class="pending-customer-card">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h2>@customer.CustName</h2>
+                            <span class="badge rounded-pill pending-index">#@(index + 1)</span>
+                        </div>
+                        <dl>
+                            <dt>Mobile</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(customer.Mobile) ? "-" : customer.Mobile)</dd>
+                            <dt>City</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(customer.City) ? "-" : customer.City)</dd>
+                        </dl>
+                    </article>
+                }
+            </div>
         }
-    </tbody>
-</table>
+        else
+        {
+            <div class="pending-empty">
+                <i class="bi bi-people fs-1 text-success" aria-hidden="true"></i>
+                <p class="fw-semibold mb-1">No pending customers</p>
+                <p class="mb-0">All customers have placed an order.</p>
+            </div>
+        }
+    </section>
 
-<a asp-controller="Home"
-   asp-action="Index"
-   class="btn btn-secondary">
-    <i class="bi bi-arrow-left"></i> Back to Dashboard
-</a>
+    <div class="pending-footer d-sm-none">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-success w-100">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+            Back to Dashboard
+        </a>
+    </div>
+</div>

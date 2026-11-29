@@ -10,12 +10,18 @@
     var isEdit = editCustomer?.Id != null && editCustomer.Id > 0;
 }
 
-<div class="container py-4">
-    <h2>Customer Management</h2>
+<div class="container customer-management-page py-4">
+    <div class="pd-page-heading">
+        <h1>Customer Management</h1>
+        <p>Add, update and manage customer accounts.</p>
+    </div>
 
     <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
     <div class="card mb-4">
+        <div class="card-header bg-white border-0 pb-0">
+            <h2 class="h5 mb-0 text-success">@(isEdit ? "Update Customer" : "Add Customer")</h2>
+        </div>
         <div class="card-body">
             <form asp-action="Save" method="post">
                 @Html.AntiForgeryToken()

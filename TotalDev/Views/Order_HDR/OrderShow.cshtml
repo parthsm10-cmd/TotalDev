@@ -7,8 +7,8 @@
 
 <div class="container-fluid mt-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Date Wise Order Report</h3>
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <h3 class="mb-0 text-success">Date Wise Order Report</h3>
 
         <a asp-controller="Home"
            asp-action="Index"
@@ -74,8 +74,8 @@
     <!-- Report -->
     <div class="card shadow-sm">
 
-        <div class="card-header bg-light">
-            <h5 class="mb-0">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 text-success">
                 Order Report:
                 @Model.FromDate.ToString("dd/MM/yyyy")
                 -

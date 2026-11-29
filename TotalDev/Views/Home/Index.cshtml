@@ -150,14 +150,6 @@
                 <div class="dashboard-stat-note">On selected date</div>
             </div>
         </div>
-        @* <div class="col-6 col-lg-4 col-xl-2">
-            <div class="dashboard-stat">
-                <div class="dashboard-stat-label">Pending Order</div>
-                <div class="dashboard-stat-value">@Model.PendingOrder.ToString("N2")</div>
-                <div class="dashboard-stat-note">On selected date</div>
-            </div>
-        </div> *@
-
         <div class="col-6 col-lg-4 col-xl-2">
             <a asp-controller="Home"
                asp-action="PendingCustomers"
@@ -183,8 +175,7 @@
                 <div class="dashboard-stat-note">On selected date</div>
             </div>
         </div>
-
-        @*  <div class="col-6 col-lg-4 col-xl-2">
+        @* <div class="col-6 col-lg-4 col-xl-2">
             <div class="dashboard-stat">
                 <div class="dashboard-stat-label">Total quantity</div>
                 <div class="dashboard-stat-value">@Model.TotalQuantity.ToString("N2")</div>
@@ -277,7 +268,7 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
+        document.addEventListener("DOMContentLoaded", function() {
             const dateInput = document.getElementById("reportDate");
             if (dateInput && window.flatpickr) {
                 flatpickr(dateInput, { dateFormat: "d-m-Y", allowInput: true });

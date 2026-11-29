@@ -1,44 +1,4 @@
-﻿@* 
-@{
-    ViewData["Title"] = "Customer Home";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
-
-<div class="container-fluid py-4">
-    <div class="p-4 p-md-5 rounded-4"
-         style="background: linear-gradient(135deg, #14532D, #16A34A); color: white;">
-
-        <h1 class="fw-bold mb-2">
-            Welcome, @Context.Session.GetString("UserName")!
-        </h1>
-
-        <p class="mb-0">
-            Welcome to Patel Dairy Customer Portal.
-            Manage your dairy orders easily.
-        </p>
-    </div>
-
-    <div class="row g-3 mt-3">
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold">Create Order</h5>
-                    <p class="text-muted">
-                        Select your dairy products and place a new order.
-                    </p>
-                    <a asp-controller="Order_HDR"
-                       asp-action="Index"
-                       class="btn btn-success">
-                        Create Order
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
- *@
- 
-@model List<TotalDev.Models.Order_HDR>
+﻿@model List<TotalDev.Models.Order_HDR>
 
 @{
     ViewData["Title"] = "Customer Home";
@@ -50,73 +10,135 @@
 
     decimal totalAmount = Model?.Sum(x => x.TotalAmount) ?? 0;
     decimal totalQty = Model?.Sum(x => x.TotalQty) ?? 0;
+
+    var userRole = Context.Session.GetString("UserRole") ?? "";
+
+    bool isAdmin = string.Equals(userRole, "Admin", StringComparison.OrdinalIgnoreCase);
+    bool isCustomer = string.Equals(userRole, "Customer", StringComparison.OrdinalIgnoreCase);
 }
 
-<div class="container-fluid py-4">
+@section Styles {
+    <style>
+        .customer-home {
+            --customer-green: #14532d;
+            max-width: 1180px;
+        }
 
-    <!-- Welcome Banner -->
-    <div class="p-4 p-md-5 rounded-4 text-white shadow-sm"
-         style="background:linear-gradient(135deg,#14532D,#16A34A);">
+        .customer-hero {
+            padding: clamp(1.25rem, 4vw, 2.5rem);
+            color: #fff;
+            background: linear-gradient(135deg, #14532d, #16a34a);
+            border-radius: 1rem;
+            box-shadow: 0 8px 24px rgba(20, 83, 45, .12);
+        }
 
-        <h2 class="fw-bold mb-2">
+        .customer-hero h1 {
+            font-size: clamp(1.45rem, 4vw, 2rem);
+        }
+
+        .customer-stat,
+        .customer-orders {
+            border: 1px solid #e5e7eb;
+            border-radius: .9rem;
+            box-shadow: 0 3px 12px rgba(30, 70, 42, .04);
+        }
+
+        .customer-stat .stat-value {
+            color: var(--customer-green);
+            font-size: clamp(1.4rem, 5vw, 1.8rem);
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .customer-order-card {
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: .75rem;
+            background: #fff;
+        }
+
+        .customer-order-card + .customer-order-card {
+            margin-top: .75rem;
+        }
+
+        .customer-order-card dl {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: .45rem 1rem;
+            margin: .75rem 0 0;
+        }
+
+        .customer-order-card dt {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .customer-order-card dd {
+            margin: 0;
+            text-align: right;
+            font-weight: 650;
+        }
+
+        @@media (max-width: 575.98px) {
+            .customer-home {
+                padding-top: .5rem !important;
+                padding-bottom: .5rem !important;
+            }
+
+            .customer-orders .card-header,
+            .customer-orders .card-body {
+                padding: 1rem !important;
+            }
+
+            .customer-date-summary {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: .75rem;
+            }
+
+            .customer-date-summary .btn {
+                width: 100%;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid customer-home py-4">
+
+    <header class="customer-hero">
+
+        <h1 class="fw-bold mb-2">
             Welcome, @ViewBag.CustomerName!
-        </h2>
+        </h1>
 
         <p class="mb-0">
             Welcome to Patel Dairy Customer Portal.
             Manage your dairy orders easily.
         </p>
-    </div>
-
-    <!-- Create Order -->
-    @* <div class="row g-3 mt-3">
-
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body p-4">
-
-                    <div class="d-flex align-items-center mb-3">
-                        <div class="rounded-circle p-3 me-3"
-                             style="background:#dcfce7;color:#166534;">
-                            <i class="bi bi-cart-plus fs-3"></i>
-                        </div>
-
-                        <h5 class="fw-bold mb-0">Create Order</h5>
-                    </div>
-
-                    <p class="text-muted">
-                        Select your dairy products and place a new order.
-                    </p>
-
-                    
-
-                </div>
-            </div>
-        </div>
-
-    </div> *@
+    </header>
 
     <!-- Order Summary -->
     <div class="row g-3 mt-2">
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
+        <div class="col-6">
+            <div class="card customer-stat h-100">
+                <div class="card-body p-3 p-sm-4">
                     <div class="text-muted mb-2">Total Orders</div>
-                    <h3 class="fw-bold text-success">
+                    <div class="stat-value">
                         @(Model?.Count ?? 0)
-                    </h3>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
+        <div class="col-6">
+            <div class="card customer-stat h-100">
+                <div class="card-body p-3 p-sm-4">
                     <div class="text-muted mb-2">Total Order Amount</div>
-                    <h3 class="fw-bold text-success">
-                        ₹ @totalAmount.ToString("N2")
-                    </h3>
+                    <div class="stat-value">
+                        ₹@totalAmount.ToString("N2")
+                    </div>
                 </div>
             </div>
         </div>
@@ -124,7 +146,7 @@
     </div>
 
     <!-- Date Wise Orders -->
-    <div class="card border-0 shadow-sm mt-4">
+    <div class="card customer-orders mt-4">
 
         <div class="card-header bg-white border-0 p-4">
 
@@ -136,10 +158,6 @@
             <small class="text-muted">
                 View your orders by date.
             </small>
-            <a asp-controller="Order_HDR" asp-action="Index" class="btn btn-success">
-                <i class="bi bi-plus-circle me-1"></i>
-                Create Order
-            </a>
         </div>
 
         <div class="card-body p-4">
@@ -151,7 +169,7 @@
 
                 <div class="row g-3 align-items-end mb-4">
 
-                    <div class="col-md-3">
+                    <div class="col-12 col-md-3">
 
                         <label class="form-label fw-semibold">
                             Select Order Date
@@ -166,11 +184,12 @@
                                name="selectedDate"
                                value="@selectedDate.ToString("dd-MM-yyyy")"
                                class="form-control"
-                               placeholder="dd-MM-yyyy" />
+                               placeholder="dd-MM-yyyy" 
+                               readonly="@isCustomer"/>
 
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
 
                         <button type="submit"
                                 class="btn btn-success w-100">
@@ -180,7 +199,7 @@
 
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-6 col-md-2">
 
                         <a asp-controller="Customer"
                            asp-action="CustomerHome"
@@ -196,18 +215,49 @@
             </form>
 
             <!-- Selected Date -->
-            <div class="mb-3">
-                <span class="text-muted">
-                    Orders for:
-                </span>
+            <div class="customer-date-summary d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="text-muted">Orders for:</span>
+                    <strong>@selectedDate.ToString("dd-MM-yyyy")</strong>
+                </div>
 
-                <strong>
-                    @selectedDate.ToString("dd-MM-yyyy")
-                </strong>
+                <a asp-controller="Order_HDR" asp-action="Index" class="btn btn-success">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Create Order
+                </a>
+            </div>
+
+            <div class="d-md-none">
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var order in Model)
+                    {
+                        <article class="customer-order-card">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <strong>Order #@order.Ord_No</strong>
+                                <span class="text-muted small">@order.Ord_Date.ToString("dd-MM-yyyy")</span>
+                            </div>
+                            <dl>
+                                <dt>Total quantity</dt>
+                                <dd>@order.TotalQty.ToString("N2")</dd>
+                                <dt>Total amount</dt>
+                                <dd>₹@order.TotalAmount.ToString("N2")</dd>
+                            </dl>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="fw-semibold mb-1">No orders found</p>
+                        <p class="small mb-0">You don't have any orders on @selectedDate.ToString("dd-MM-yyyy").</p>
+                    </div>
+                }
             </div>
 
             <!-- Orders Table -->
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
 
                 <table class="table table-hover align-middle">
 
@@ -309,7 +359,8 @@
     <script>
         flatpickr("#selectedDate", {
             dateFormat: "d-m-Y",
-            allowInput: true
+            allowInput: @(isCustomer ? "false" : "true"),
+            clickOpens: @(isCustomer ? "false" : "true")
         });
     </script>
 }

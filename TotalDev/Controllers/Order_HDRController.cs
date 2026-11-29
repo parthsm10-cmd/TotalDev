@@ -73,10 +73,46 @@ namespace TotalDev.Controllers
                     return RedirectToAction("Login", "Customer");
                 }
 
+                if (!IsCustomerOrderWindowOpen())
+                {
+                    return RedirectCustomerOutsideOrderWindow();
+                }
+
                 model.CustomerId = sessionUserId;
             }
 
             await LoadFormData();
+
+            if (isCustomer)
+            {
+                var todaysOrder = await _orderService.GetCustomerOrderForDateAsync(
+                    sessionUserId,
+                    DateTime.Today);
+
+                if (todaysOrder != null)
+                {
+                    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+                    model = new CreateOrderViewModel
+                    {
+                        Ord_Date = todaysOrder.Ord_Date,
+                        CustomerId = todaysOrder.CustomerId,
+                        Items = products.Select(product =>
+                        {
+                            var existingItem = todaysOrder.Items.FirstOrDefault(
+                                detail => detail.Item_Id == Convert.ToInt32(product.ItemCode));
+
+                            return new CreateOrderItemViewModel
+                            {
+                                ItemId = product.Id.ToString(),
+                                Qty = existingItem?.Qty ?? 0
+                            };
+                        }).ToList()
+                    };
+
+                    ViewBag.Ord_No = todaysOrder.Ord_No;
+                    ViewBag.IsEdit = true;
+                }
+            }
 
             return View(model);
         }
@@ -112,6 +148,11 @@ namespace TotalDev.Controllers
                     }
                     else
                     {
+                        if (!IsCustomerOrderWindowOpen())
+                        {
+                            return RedirectCustomerOutsideOrderWindow();
+                        }
+
                         // Ignore posted CustomerId.
                         model.CustomerId = sessionUserId;
                     }
@@ -253,6 +294,27 @@ namespace TotalDev.Controllers
             }
         }
 
+        private static bool IsCustomerOrderWindowOpen()
+        {
+            var indiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+            var currentTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, indiaTimeZone).TimeOfDay;
+
+            return currentTime >= new TimeSpan(5, 0, 0) &&
+                   currentTime <= new TimeSpan(6, 30, 0);
+        }
+
+        private IActionResult RedirectCustomerOutsideOrderWindow()
+        {
+            TempData["Warning"] =
+                "Orders can only be placed or updated between 5:00 AM and 6:30 AM. Please return during this time.";
+_logger.LogInformation(
+    "Server local time: {LocalTime}; UTC: {UtcTime}; timezone: {TimeZone}",
+    DateTime.Now,
+    DateTime.UtcNow,
+    TimeZoneInfo.Local.Id);
+            return RedirectToAction("CustomerHome", "Customer");
+        }
+
         // 12. Load dropdown and product data.
         private async Task LoadFormData()
         {
@@ -282,6 +344,11 @@ namespace TotalDev.Controllers
             {
                 if (sessionUserId <= 0)
                     return RedirectToAction("Login", "Account");
+
+                if (!IsCustomerOrderWindowOpen())
+                {
+                    return RedirectCustomerOutsideOrderWindow();
+                }
 
                 customerId = sessionUserId;
             }
@@ -361,6 +428,11 @@ namespace TotalDev.Controllers
                 {
                     if (!sessionUserId.HasValue)
                         return RedirectToAction("Login", "Account");
+
+                    if (!IsCustomerOrderWindowOpen())
+                    {
+                        return RedirectCustomerOutsideOrderWindow();
+                    }
 
                     customerId = sessionUserId.Value;
                 }
@@ -470,7 +542,7 @@ namespace TotalDev.Controllers
                 }
                 else
                 {
-                    return RedirectToAction("Index", "Customer");
+                    return RedirectToAction("CustomerHome", "Customer");
                 }
             }
             catch (Exception ex)

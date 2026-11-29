@@ -4,7 +4,7 @@
 @using System.Globalization
 
 @{
-    ViewData["Title"] = "Create Order";
+    ViewData["Title"] = ViewBag.IsEdit == true ? "Update Order" : "Create Order";
 
     var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
     var products = ViewBag.Products as List<Product> ?? new List<Product>();
@@ -19,10 +19,10 @@
 
 <style>
     .order-page {
-        background: #f8fafc;
+        background: #f7f9f7;
         min-height: 100%;
         padding: 15px 0;
-        color: #0f172a;
+        color: #1f2937;
         font-size: 13px;
     }
 
@@ -39,6 +39,7 @@
     }
 
         .order-header h4 {
+            color: #166534;
             font-size: 20px;
             font-weight: 750;
             margin: 0;
@@ -46,7 +47,7 @@
 
     .order-panel {
         background: #fff;
-        border: 1px solid #e2e8f0;
+        border: 1px solid #e3eae4;
         border-radius: 9px;
         margin-bottom: 12px;
         overflow: hidden;
@@ -67,13 +68,13 @@
         font-weight: 700;
         font-size: 12px;
         margin-bottom: 5px;
-        color: #334155;
+        color: #405047;
     }
 
     .order-page .form-control,
     .order-page .form-select {
         font-size: 13px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #dce5dd;
         border-radius: 6px;
         min-height: 36px;
         box-shadow: none;
@@ -81,12 +82,12 @@
 
         .order-page .form-control:focus,
         .order-page .form-select:focus {
-            border-color: #2563eb;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, .1);
+            border-color: #16a34a;
+            box-shadow: 0 0 0 2px rgba(22, 163, 74, .12);
         }
 
     .customer-display {
-        background: #f1f5f9;
+        background: #f0f7f1;
         padding: 9px 11px;
         border-radius: 6px;
         font-weight: 650;
@@ -95,7 +96,7 @@
 
     .products-toolbar {
         padding: 12px;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e3eae4;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -123,8 +124,8 @@
     }
 
         .product-table thead th {
-            background: #f1f5f9;
-            color: #475569;
+            background: #f0f7f1;
+            color: #435548;
             font-size: 11px;
             font-weight: 750;
             padding: 10px;
@@ -137,7 +138,7 @@
         }
 
             .product-table tbody tr:hover {
-                background: #f8fbff;
+                background: #f8fbf8;
             }
 
         .product-table td {
@@ -190,10 +191,10 @@
         width: 36px;
         height: 38px;
         min-width: 36px;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #dce5dd;
         border-radius: 6px;
-        background: #f8fafc;
-        color: #1e293b;
+        background: #f5f9f5;
+        color: #23432d;
         font-size: 21px;
         font-weight: 700;
         display: inline-flex;
@@ -204,8 +205,8 @@
     }
 
         .qty-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
+            background: #eaf5ec;
+            border-color: #9ac9a5;
         }
 
     .qty-input {
@@ -233,7 +234,7 @@
         gap: 12px;
         padding: 12px;
         background: white;
-        border: 1px solid #dbe3ee;
+        border: 1px solid #e3eae4;
         border-radius: 9px;
     }
 
@@ -258,7 +259,7 @@
         }
 
     .footer-total strong {
-        color: #1d4ed8;
+        color: #14532d;
         font-size: 20px;
     }
 
@@ -281,7 +282,7 @@
         padding: 0 18px;
         border: none;
         border-radius: 6px;
-        background: #2563eb;
+        background: #14532d;
         color: white;
         font-weight: 750;
     }
@@ -344,7 +345,7 @@
                 grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
                 gap: 12px;
                 background: #fff;
-                border: 1px solid #e2e8f0;
+                border: 1px solid #e3eae4;
                 border-radius: 10px;
                 margin: 9px;
                 padding: 12px;
@@ -434,7 +435,7 @@
         .footer-total {
             grid-column: 1 / -1;
             padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #e3eae4;
         }
 
         .footer-stat strong {
@@ -462,9 +463,9 @@
         <div class="order-content">
 
             <div class="order-header">
-                <h4>Create Order</h4>
+                <h4>@(ViewBag.IsEdit == true ? "Update Order" : "Create Order")</h4>
             </div>
-              @if (TempData["Success"] != null)
+            @if (TempData["Success"] != null)
             {
                 <div class="alert alert-success alert-dismissible fade show">
                     @TempData["Success"]
@@ -486,432 +487,434 @@
                 }
 
                 <div asp-validation-summary="All"
-                        class="text-danger small mb-2"></div>
+                     class="text-danger small mb-2"></div>
 
-                        <!-- ORDER HEADER -->
-                        <section class="order-panel header-panel">
+                <!-- ORDER HEADER -->
+                <section class="order-panel header-panel">
 
-                            <div class="header-grid">
+                    <div class="header-grid">
 
-                                <div>
-                                    <label asp-for="Ord_Date" class="field-label">
-                                        Order Date <span class="text-danger">*</span>
-                                    </label>
+                        <div>
+                            <label asp-for="Ord_Date" class="field-label">
+                                Order Date <span class="text-danger">*</span>
+                            </label>
 
-                                    <input asp-for="Ord_Date"
-                                    type="date"
-                                    class="form-control"
-                                    required />
+                            <input asp-for="Ord_Date"
+                                   type="date"
+                                   class="form-control"
+                                   required
+                                   readonly="@isCustomer" />
 
-                                    <span asp-validation-for="Ord_Date"
-                                    class="text-danger small"></span>
-                                </div>
+                            <span asp-validation-for="Ord_Date"
+                                  class="text-danger small"></span>
+                        </div>
 
-                                <div>
-                                    <label class="field-label">
-                                        Customer <span class="text-danger">*</span>
-                                    </label>
+                        <div>
+                            <label class="field-label">
+                                Customer <span class="text-danger">*</span>
+                            </label>
 
-                                    @if (isAdmin)
-                                            {
-                                                <select asp-for="CustomerId"
-                                                class="form-select"
-                                                id="CustomerId"
-                                                required>
+                            @if (isAdmin)
+                            {
+                                <select asp-for="CustomerId"
+                                        class="form-select"
+                                        id="CustomerId"
+                                        required>
 
-                                                    <option value="">Select Customer</option>
+                                    <option value="">Select Customer</option>
 
-                                                    @foreach (var c in customers)
-                                                        {
-                                                            <option value="@c.Id">
-                                                                @c.CustName
-                                                            </option>
-                                                        }
-                                                    </select>
-
-                                                    <span asp-validation-for="CustomerId"
-                                                    class="text-danger small"></span>
-                                            }
-                                            else if (isCustomer)
-                                            {
-                                                <input asp-for="CustomerId" type="hidden" />
-
-                                                <div class="customer-display">
-                                                    @(currentCustomer?.CustName ?? "Logged-in Customer")
-                                                </div>
-                                            }
-                                        </div>
-
-                                    </div>
-                                </section>
-
-                                <!-- PRODUCT DETAILS -->
-                                <section class="order-panel">
-
-                                    <div class="products-toolbar">
-                                        <div>
-                                            <strong>Product Details</strong>
-                                            <br />
-                                            <small>
-                                                Change quantity using + / − or type manually.
-                                            </small>
-                                        </div>
-
-                                        <small>
-                                            <span id="selectedProducts">0 selected</span>
-                                        </small>
-                                    </div>
-
-                                    <div class="table-scroll">
-
-                                        <table class="product-table">
-
-                                            <thead>
-                                                <tr>
-                                                    <th class="col-item">Item</th>
-                                                    <th class="col-rate">Rate</th>
-                                                    <th class="col-qty text-center">Qty</th>
-                                                    <th class="col-amount text-end">Amount</th>
-                                                </tr>
-                                            </thead>
-
-                                            <tbody id="productList">
-
-                                                @for (int i = 0; i < products.Count; i++)
-                                                {
-                                                    var p = products[i];
-
-                                                    var savedItem = Model.Items?
-                                                        .FirstOrDefault(x =>
-                                                            x.ItemId == p.Id.ToString());
-
-                                                    int savedQty = Math.Max(
-                                                        0, (int)(savedItem?.Qty ?? 0m));
-
-                                                    <tr class="product-row"
-                                                    data-rate="@p.MRP.ToString(CultureInfo.InvariantCulture)">
-
-                                                        <td>
-                                                            <span class="item-name">
-                                                                @p.ItemName
-                                                            </span>
-                                                        </td>
-
-                                                        <td>
-                                                            <div class="item-rate">
-                                                                ₹@p.MRP.ToString("N2")
-                                                            </div>
-
-                                                            <span class="item-unit">
-                                                                / @p.Unit
-                                                            </span>
-                                                        </td>
-
-                                                        <td>
-                                                            <div class="qty-control">
-
-                                                                <button type="button"
-                                                                class="qty-btn qty-minus"
-                                                                aria-label="Decrease quantity">
-                                                                    −
-                                                                </button>
-
-                                                                <input type="text"
-                                                                inputmode="numeric"
-                                                                pattern="[0-9]*"
-                                                                autocomplete="off"
-                                                                class="form-control qty-input item-qty"
-                                                                name="Items[@i].Qty"
-                                                                value="@savedQty"
-                                                                aria-label="Quantity for @p.ItemName" />
-
-                                                                <button type="button"
-                                                                class="qty-btn qty-plus"
-                                                                aria-label="Increase quantity">
-                                                                    +
-                                                                </button>
-
-                                                            </div>
-                                                        </td>
-
-                                                        <td class="item-amount">
-                                                            ₹0.00
-                                                        </td>
-
-                                                        <input type="hidden"
-                                                        name="Items[@i].ItemId"
-                                                        value="@p.Id" />
-
-                                                    </tr>
-                                                }
-
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    @if (products.Count == 0)
+                                    @foreach (var c in customers)
                                     {
-                                        <div class="alert alert-warning m-3">
-                                            No products available.
-                                        </div>
+                                        <option value="@c.Id">
+                                            @c.CustName
+                                        </option>
                                     }
+                                </select>
 
-                                    <div class="p-2 text-end border-top">
-                                        <button type="button"
-                                        id="clearQuantities"
-                                        class="btn btn-sm btn-outline-secondary">
-                                            Clear Quantities
-                                        </button>
-                                    </div>
+                                <span asp-validation-for="CustomerId"
+                                      class="text-danger small"></span>
+                            }
+                            else if (isCustomer)
+                            {
+                                <input asp-for="CustomerId" type="hidden" />
 
-                                </section>
+                                <div class="customer-display">
+                                    @(currentCustomer?.CustName ?? "Logged-in Customer")
+                                </div>
+                            }
+                        </div>
 
-                                <!-- ORDER SUMMARY -->
-                                <div class="order-footer">
+                    </div>
+                </section>
 
-                                    <div class="footer-summary">
+                <!-- PRODUCT DETAILS -->
+                <section class="order-panel">
 
-                                        <div class="footer-stat">
-                                            <small>Total Quantity</small>
-                                            <strong id="totalQty">0</strong>
-                                        </div>
+                    <div class="products-toolbar">
+                        <div>
+                            <strong>Product Details</strong>
+                            <br />
+                            <small>
+                                Change quantity using + / − or type manually.
+                            </small>
+                        </div>
 
-                                        <div class="footer-stat">
-                                            <small>Selected Products</small>
-                                            <strong id="selectedCount">0</strong>
-                                        </div>
+                        <small>
+                            <span id="selectedProducts">0 selected</span>
+                        </small>
+                    </div>
 
-                                        <div class="footer-stat footer-total">
-                                            <small>Grand Total</small>
-                                            <strong>
-                                                ₹<span id="totalAmount">0.00</span>
-                                            </strong>
-                                        </div>
+                    <div class="table-scroll">
 
-                                    </div>
+                        <table class="product-table">
 
-                                    <div class="footer-actions">
+                            <thead>
+                                <tr>
+                                    <th class="col-item">Item</th>
+                                    <th class="col-rate">Rate</th>
+                                    <th class="col-qty text-center">Qty</th>
+                                    <th class="col-amount text-end">Amount</th>
+                                </tr>
+                            </thead>
 
-                                        <button type="reset" class="btn-reset">
-                                            Reset
-                                        </button>
+                            <tbody id="productList">
 
-                                     @*    <button type="submit"
+                                @for (int i = 0; i < products.Count; i++)
+                                {
+                                    var p = products[i];
+
+                                    var savedItem = Model.Items?
+                                        .FirstOrDefault(x =>
+                                            x.ItemId == p.Id.ToString());
+
+                                    int savedQty = Math.Max(
+                                        0, (int)(savedItem?.Qty ?? 0m));
+
+                                    <tr class="product-row"
+                                        data-rate="@p.MRP.ToString(CultureInfo.InvariantCulture)">
+
+                                        <td>
+                                            <span class="item-name">
+                                                @p.ItemName
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div class="item-rate">
+                                                ₹@p.MRP.ToString("N2")
+                                            </div>
+
+                                            <span class="item-unit">
+                                                / @p.Unit
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div class="qty-control">
+
+                                                <button type="button"
+                                                        class="qty-btn qty-minus"
+                                                        aria-label="Decrease quantity">
+                                                    −
+                                                </button>
+
+                                                <input type="text"
+                                                       inputmode="numeric"
+                                                       pattern="[0-9]*"
+                                                       autocomplete="off"
+                                                       class="form-control qty-input item-qty"
+                                                       name="Items[@i].Qty"
+                                                       value="@savedQty"
+                                                       aria-label="Quantity for @p.ItemName" />
+
+                                                <button type="button"
+                                                        class="qty-btn qty-plus"
+                                                        aria-label="Increase quantity">
+                                                    +
+                                                </button>
+
+                                            </div>
+                                        </td>
+
+                                        <td class="item-amount">
+                                            ₹0.00
+                                        </td>
+
+                                        <input type="hidden"
+                                               name="Items[@i].ItemId"
+                                               value="@p.Id" />
+
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (products.Count == 0)
+                    {
+                        <div class="alert alert-warning m-3">
+                            No products available.
+                        </div>
+                    }
+
+                    <div class="p-2 text-end border-top">
+                        <button type="button"
+                                id="clearQuantities"
+                                class="btn btn-sm btn-outline-secondary">
+                            Clear Quantities
+                        </button>
+                    </div>
+
+                </section>
+
+                <!-- ORDER SUMMARY -->
+                <div class="order-footer">
+
+                    <div class="footer-summary">
+
+                        <div class="footer-stat">
+                            <small>Total Quantity</small>
+                            <strong id="totalQty">0</strong>
+                        </div>
+
+                        <div class="footer-stat">
+                            <small>Selected Products</small>
+                            <strong id="selectedCount">0</strong>
+                        </div>
+
+                        <div class="footer-stat footer-total">
+                            <small>Grand Total</small>
+                            <strong>
+                                ₹<span id="totalAmount">0.00</span>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="footer-actions">
+
+                        <button type="reset" class="btn-reset">
+                            Reset
+                        </button>
+
+                        @*    <button type="submit"
                                         id="placeOrderBtn"
                                         class="btn-submit"
                                         disabled>
                                             Place Order · ₹<span id="footerAmount">0.00</span>
                                         </button> *@
-                                        <button type="submit" class="btn btn-primary"> @(ViewBag.IsEdit == true ? "Update Order" : "Save Order")
-</button>
+                        <button type="submit" class="btn btn-primary">
+                            @(ViewBag.IsEdit == true ? "Update Order" : "Save Order")
+                        </button>
 
-                                    </div>
+                    </div>
 
-                                </div>
+                </div>
 
             </form>
-                        </div>
-                        </div>
-                        </div>
+        </div>
+    </div>
+</div>
 
-                        @section Scripts {
+@section Scripts {
 
-                        <partial name="_ValidationScriptsPartial" />
+    <partial name="_ValidationScriptsPartial" />
 
-                        <script>
-                            (function () {
+    <script>
+        (function() {
 
-                            const form = document.getElementById('orderForm');
+            const form = document.getElementById('orderForm');
 
-                            const productList = document.getElementById('productList');
+            const productList = document.getElementById('productList');
 
-                            const productRows =
-                            Array.from(document.querySelectorAll('.product-row'));
+            const productRows =
+                Array.from(document.querySelectorAll('.product-row'));
 
-                            const totalQtyEl =
-                            document.getElementById('totalQty');
+            const totalQtyEl =
+                document.getElementById('totalQty');
 
-                            const totalAmountEl =
-                            document.getElementById('totalAmount');
+            const totalAmountEl =
+                document.getElementById('totalAmount');
 
-                            const footerAmountEl =
-                            document.getElementById('footerAmount');
+            const footerAmountEl =
+                document.getElementById('footerAmount');
 
-                            const selectedProductsEl =
-                            document.getElementById('selectedProducts');
+            const selectedProductsEl =
+                document.getElementById('selectedProducts');
 
-                            const selectedCountEl =
-                            document.getElementById('selectedCount');
+            const selectedCountEl =
+                document.getElementById('selectedCount');
 
-                            const submitBtn =
-                            document.getElementById('placeOrderBtn');
+            const submitBtn =
+                document.getElementById('placeOrderBtn');
 
-                            const customerEl =
-                            document.getElementById('CustomerId');
+            const customerEl =
+                document.getElementById('CustomerId');
 
-                            // INTEGER ONLY QUANTITY
-                            function getQuantity(input) {
+            // INTEGER ONLY QUANTITY
+            function getQuantity(input) {
 
-                            const digits = input.value.replace(/[^0-9]/g, '');
+                const digits = input.value.replace(/[^0-9]/g, '');
 
-                            if (input.value !== digits) {
-                            input.value = digits;
-                            }
+                if (input.value !== digits) {
+                    input.value = digits;
+                }
 
-                            const value = parseInt(digits, 10);
+                const value = parseInt(digits, 10);
 
-                            return Number.isFinite(value) ? value : 0;
-                            }
+                return Number.isFinite(value) ? value : 0;
+            }
 
-                            // CALCULATE TOTALS
-                            function recalculate() {
+            // CALCULATE TOTALS
+            function recalculate() {
 
-                            let totalQty = 0;
-                            let totalAmount = 0;
-                            let selected = 0;
+                let totalQty = 0;
+                let totalAmount = 0;
+                let selected = 0;
 
-                            productRows.forEach(function (row) {
+                productRows.forEach(function(row) {
 
-                            const qtyInput = row.querySelector('.item-qty');
+                    const qtyInput = row.querySelector('.item-qty');
 
-                            const qty = getQuantity(qtyInput);
+                    const qty = getQuantity(qtyInput);
 
-                            const rate = Number(row.dataset.rate) || 0;
+                    const rate = Number(row.dataset.rate) || 0;
 
-                            const amount = qty * rate;
+                    const amount = qty * rate;
 
-                            row.querySelector('.item-amount').textContent =
-                            '₹' + amount.toFixed(2);
+                    row.querySelector('.item-amount').textContent =
+                        '₹' + amount.toFixed(2);
 
-                            totalQty += qty;
-                            totalAmount += amount;
+                    totalQty += qty;
+                    totalAmount += amount;
 
-                            if (qty > 0) {
-                            selected++;
-                            }
-                            });
+                    if (qty > 0) {
+                        selected++;
+                    }
+                });
 
-                            totalQtyEl.textContent = totalQty.toString();
+                totalQtyEl.textContent = totalQty.toString();
 
-                            totalAmountEl.textContent = totalAmount.toFixed(2);
+                totalAmountEl.textContent = totalAmount.toFixed(2);
 
-                            footerAmountEl.textContent = totalAmount.toFixed(2);
+                footerAmountEl.textContent = totalAmount.toFixed(2);
 
-                            selectedProductsEl.textContent =
-                            selected + ' selected';
+                selectedProductsEl.textContent =
+                    selected + ' selected';
 
-                            selectedCountEl.textContent = selected;
+                selectedCountEl.textContent = selected;
 
-                            submitBtn.disabled = selected === 0;
-                            }
+                submitBtn.disabled = selected === 0;
+            }
 
-                            // MANUAL TYPING
-                            productList.addEventListener('input', function (event) {
+            // MANUAL TYPING
+            productList.addEventListener('input', function(event) {
 
-                            if (event.target.classList.contains('item-qty')) {
+                if (event.target.classList.contains('item-qty')) {
 
-                            getQuantity(event.target);
+                    getQuantity(event.target);
 
-                            recalculate();
-                            }
-                            });
+                    recalculate();
+                }
+            });
 
-                            // PLUS / MINUS BUTTONS
-                            productList.addEventListener('click', function (event) {
+            // PLUS / MINUS BUTTONS
+            productList.addEventListener('click', function(event) {
 
-                            const button = event.target.closest('.qty-btn');
+                const button = event.target.closest('.qty-btn');
 
-                            if (!button) return;
+                if (!button) return;
 
-                            const row = button.closest('.product-row');
+                const row = button.closest('.product-row');
 
-                            const qtyInput = row.querySelector('.item-qty');
+                const qtyInput = row.querySelector('.item-qty');
 
-                            let qty = getQuantity(qtyInput);
+                let qty = getQuantity(qtyInput);
 
-                            if (button.classList.contains('qty-plus')) {
-                            qty++;
-                            }
-                            else if (button.classList.contains('qty-minus')) {
-                            qty = Math.max(0, qty - 1);
-                            }
+                if (button.classList.contains('qty-plus')) {
+                    qty++;
+                }
+                else if (button.classList.contains('qty-minus')) {
+                    qty = Math.max(0, qty - 1);
+                }
 
-                            qtyInput.value = qty.toString();
+                qtyInput.value = qty.toString();
 
-                            recalculate();
-                            });
+                recalculate();
+            });
 
-                            // CLEAR QUANTITIES
-                            document.getElementById('clearQuantities')
-                            .addEventListener('click', function () {
+            // CLEAR QUANTITIES
+            document.getElementById('clearQuantities')
+                .addEventListener('click', function() {
 
-                            productRows.forEach(function (row) {
-                            row.querySelector('.item-qty').value = '0';
-                            });
+                    productRows.forEach(function(row) {
+                        row.querySelector('.item-qty').value = '0';
+                    });
 
-                            recalculate();
-                            });
+                    recalculate();
+                });
 
-                            // RESET FORM
-                            form.addEventListener('reset', function () {
+            // RESET FORM
+            form.addEventListener('reset', function() {
 
-                            setTimeout(function () {
-                            recalculate();
-                            }, 0);
-                            });
+                setTimeout(function() {
+                    recalculate();
+                }, 0);
+            });
 
-                            // FORM SUBMISSION
-                            form.addEventListener('submit', function (event) {
+            // FORM SUBMISSION
+            form.addEventListener('submit', function(event) {
 
-                            if (customerEl && !customerEl.value) {
+                if (customerEl && !customerEl.value) {
 
-                            event.preventDefault();
+                    event.preventDefault();
 
-                            customerEl.focus();
+                    customerEl.focus();
 
-                            alert('Please select a customer.');
+                    alert('Please select a customer.');
 
-                            return;
-                            }
+                    return;
+                }
 
-                            // Final integer validation
-                            productRows.forEach(function (row) {
+                // Final integer validation
+                productRows.forEach(function(row) {
 
-                            const input = row.querySelector('.item-qty');
+                    const input = row.querySelector('.item-qty');
 
-                            input.value = getQuantity(input).toString();
-                            });
+                    input.value = getQuantity(input).toString();
+                });
 
-                            const hasItems = productRows.some(function (row) {
+                const hasItems = productRows.some(function(row) {
 
-                            return getQuantity(
-                            row.querySelector('.item-qty')
-                            ) > 0;
-                            });
+                    return getQuantity(
+                        row.querySelector('.item-qty')
+                    ) > 0;
+                });
 
-                            if (!hasItems) {
+                if (!hasItems) {
 
-                            event.preventDefault();
+                    event.preventDefault();
 
-                            alert(
-                            'Please enter quantity for at least one product.'
-                            );
+                    alert(
+                        'Please enter quantity for at least one product.'
+                    );
 
-                            return;
-                            }
+                    return;
+                }
 
-                            if (!form.checkValidity()) {
+                if (!form.checkValidity()) {
 
-                            event.preventDefault();
+                    event.preventDefault();
 
-                            form.reportValidity();
-                            }
-                            });
+                    form.reportValidity();
+                }
+            });
 
-                            // INITIAL CALCULATION
-                            recalculate();
+            // INITIAL CALCULATION
+            recalculate();
 
-                            })();
-                        </script>
+        })();
+    </script>
 }
             

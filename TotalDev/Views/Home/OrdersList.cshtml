@@ -5,14 +5,48 @@
     ViewData["Title"] = "Orders";
 }
 
+@section Styles {
+    <style>
+        .orders-panel {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30, 70, 42, .04);
+        }
+
+        .orders-table {
+            min-width: 650px;
+            margin: 0;
+        }
+
+        .orders-table thead th {
+            color: #435548;
+            background: #f0f7f1;
+            font-size: .82rem;
+            white-space: nowrap;
+        }
+
+        .orders-table td {
+            vertical-align: middle;
+        }
+
+        @@media (max-width: 575.98px) {
+            .pd-page-heading {
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+}
+
 <div class="pd-page-heading">
     <h1>Customer Orders</h1>
     <p>List of orders placed by customers.</p>
 </div>
 
-<div class="table-shell">
+<div class="orders-panel">
     <div class="table-responsive">
-        <table class="table product-table">
+        <table class="table table-hover align-middle orders-table">
             <thead>
                 <tr>
                     <th>Order No</th>
