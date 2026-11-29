@@ -280,9 +280,7 @@ namespace TotalDev.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(
-                    ex,
-                    "An error occurred while creating an order.");
+                _logger.LogError( ex, "An error occurred while creating an order.");
 
                 ModelState.AddModelError(
                     string.Empty,
@@ -299,19 +297,14 @@ namespace TotalDev.Controllers
             var indiaTimeZone = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
             var currentTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, indiaTimeZone).TimeOfDay;
 
-            return currentTime >= new TimeSpan(5, 0, 0) &&
-                   currentTime <= new TimeSpan(6, 30, 0);
+            return currentTime >= new TimeSpan(17, 0, 0) &&
+                   currentTime <= new TimeSpan(18,30, 0);
         }
 
         private IActionResult RedirectCustomerOutsideOrderWindow()
         {
-            TempData["Warning"] =
-                "Orders can only be placed or updated between 5:00 AM and 6:30 AM. Please return during this time.";
-_logger.LogInformation(
-    "Server local time: {LocalTime}; UTC: {UtcTime}; timezone: {TimeZone}",
-    DateTime.Now,
-    DateTime.UtcNow,
-    TimeZoneInfo.Local.Id);
+            TempData["Warning"] = "Orders can only be placed or updated between 5:00 PM and 6:30 PM. Please return during this time.";
+
             return RedirectToAction("CustomerHome", "Customer");
         }
 
