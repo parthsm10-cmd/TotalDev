@@ -47,12 +47,31 @@ public class ProductService(AppDbContext db)
         return true;
     }
 
+    //public async Task<bool> DeleteAsync(int id)
+    //{
+    //    var product = await db.Products.FirstOrDefaultAsync(p => p.ItemCode == id);
+    //    if (product is null) return false;
+    //    db.Products.Remove(product);
+    //    await db.SaveChangesAsync();
+    //    return true;
+    //}
     public async Task<bool> DeleteAsync(int id)
     {
-        var product = await db.Products.FirstOrDefaultAsync(p => p.ItemCode == id);
-        if (product is null) return false;
+        var product = await db.Products
+            .FirstOrDefaultAsync(p => p.ItemCode == id);
+
+        if (product == null)
+            return false;
+
+        var orderDetails = await db.OrderDetails
+            .Where(o => o.Item_Id == id)
+            .ToListAsync();
+
+        db.OrderDetails.RemoveRange(orderDetails);
         db.Products.Remove(product);
-        db.SaveChanges();
+
+        await db.SaveChangesAsync();
+
         return true;
     }
 
