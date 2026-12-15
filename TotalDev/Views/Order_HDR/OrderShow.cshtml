@@ -98,7 +98,7 @@
                             @foreach (var item in Model.ItemColumns)
                             {
                                 <th class="text-end">
-                                    @item.ItemName
+                                    @item.DisplayItemName
                                 </th>
                             }
 
@@ -117,7 +117,7 @@
                                 <tr>
                                     <td>@order.Ord_No</td>
 
-                                    <td>@order.CustomerName</td>
+                                    <td>@order.DisplayCustomerName</td>
 
                                     @foreach (var item in Model.ItemColumns)
                                     {

@@ -33,6 +33,10 @@
                         <label class="form-label">Customer Name *</label>
                         <input name="CustName" class="form-control" maxlength="100" required value="@editCustomer?.CustName" />
                     </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Gujrati Customer Name *</label>
+                        <input name="Guj_CustName" class="form-control" maxlength="100" required value="@editCustomer?.Guj_CustName" />
+                    </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Mobile</label>
@@ -78,6 +82,7 @@
                     <thead>
                         <tr>
                             <th>Name</th>
+                            <th>Gujarati Name</th>
                             <th>Mobile</th>
                             <th>City</th>
                             <th>Address</th>
@@ -91,6 +96,7 @@
                             {
                                 <tr>
                                     <td>@c.CustName</td>
+                                    <td>@c.Guj_CustName</td>
                                     <td>@c.Mobile</td>
                                     <td>@c.City</td>
                                     <td>@c.Address</td>

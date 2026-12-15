@@ -41,6 +41,11 @@ namespace TotalDev.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Guj_CustName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("IsActive")
                         .HasColumnType("int");
 
@@ -180,6 +185,11 @@ namespace TotalDev.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Guj_ItemName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<int>("IsActive")
                         .HasColumnType("int");
 
@@ -255,10 +265,9 @@ namespace TotalDev.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("UserCode")
-                        .IsRequired()
+                    b.Property<int>("UserCode")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("int");
 
                     b.Property<string>("UserName")
                         .IsRequired()

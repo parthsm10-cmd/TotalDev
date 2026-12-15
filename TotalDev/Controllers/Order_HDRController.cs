@@ -35,9 +35,9 @@ namespace TotalDev.Controllers
 
             int sessionUserId = HttpContext.Session.GetInt32("UserId") ?? 0;
 
-            bool isAdmin = string.Equals(userRole,"Admin",StringComparison.OrdinalIgnoreCase);
+            bool isAdmin = string.Equals(userRole, "Admin", StringComparison.OrdinalIgnoreCase);
 
-            bool isCustomer = string.Equals(userRole,"Customer",StringComparison.OrdinalIgnoreCase);
+            bool isCustomer = string.Equals(userRole, "Customer", StringComparison.OrdinalIgnoreCase);
 
             if (!isAdmin && !isCustomer)
             {
@@ -144,7 +144,7 @@ namespace TotalDev.Controllers
                 {
                     if (sessionUserId <= 0)
                     {
-                        ModelState.AddModelError( string.Empty, "Session expired. Please login again.");
+                        ModelState.AddModelError(string.Empty, "Session expired. Please login again.");
                     }
                     else
                     {
@@ -280,7 +280,7 @@ namespace TotalDev.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError( ex, "An error occurred while creating an order.");
+                _logger.LogError(ex, "An error occurred while creating an order.");
 
                 ModelState.AddModelError(
                     string.Empty,
@@ -298,7 +298,7 @@ namespace TotalDev.Controllers
             var currentTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, indiaTimeZone).TimeOfDay;
 
             return currentTime >= new TimeSpan(17, 0, 0) &&
-                   currentTime <= new TimeSpan(18,30, 0);
+                   currentTime <= new TimeSpan(18, 30, 0);
         }
 
         private IActionResult RedirectCustomerOutsideOrderWindow()
@@ -319,15 +319,15 @@ namespace TotalDev.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Edit(int ordNo,int customerId)
+        public async Task<IActionResult> Edit(int ordNo, int customerId)
         {
             var userRole = HttpContext.Session.GetString("UserRole") ?? "";
 
             int sessionUserId = HttpContext.Session.GetInt32("UserId") ?? 0;
 
-            bool isAdmin = string.Equals(userRole, "Admin",StringComparison.OrdinalIgnoreCase);
+            bool isAdmin = string.Equals(userRole, "Admin", StringComparison.OrdinalIgnoreCase);
 
-            bool isCustomer = string.Equals(userRole, "Customer",StringComparison.OrdinalIgnoreCase);
+            bool isCustomer = string.Equals(userRole, "Customer", StringComparison.OrdinalIgnoreCase);
 
             if (!isAdmin && !isCustomer)
                 return Unauthorized();
@@ -359,9 +359,9 @@ namespace TotalDev.Controllers
                 return NotFound("Order not found.");
 
             // Get existing order details
-            var orderDetails = await _orderService.GetOrderDetailsAsync(ordNo,customerId);
+            var orderDetails = await _orderService.GetOrderDetailsAsync(ordNo, customerId);
 
-            var products =  await _productService.GetAllAsync();
+            var products = await _productService.GetAllAsync();
 
             // Convert existing order details into CreateOrderViewModel
             var model = new CreateOrderViewModel
@@ -445,7 +445,7 @@ namespace TotalDev.Controllers
 
                 if (isAdmin && model.CustomerId == 0)
                 {
-                    ModelState.AddModelError(nameof(model.CustomerId),"Please select a customer.");
+                    ModelState.AddModelError(nameof(model.CustomerId), "Please select a customer.");
                 }
 
                 var selectedItems = model.Items?.ToList();
@@ -473,7 +473,7 @@ namespace TotalDev.Controllers
                 {
                     if (string.IsNullOrWhiteSpace(item.ItemId) || !productLookup.TryGetValue(item.ItemId, out var product))
                     {
-                        ModelState.AddModelError(string.Empty,"One or more selected products are invalid.");
+                        ModelState.AddModelError(string.Empty, "One or more selected products are invalid.");
                         continue;
                     }
 
@@ -540,8 +540,8 @@ namespace TotalDev.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex,"Error while updating order {OrdNo}", ordNo);
-                ModelState.AddModelError(string.Empty,"Order could not be updated. Please try again.");
+                _logger.LogError(ex, "Error while updating order {OrdNo}", ordNo);
+                ModelState.AddModelError(string.Empty, "Order could not be updated. Please try again.");
                 await LoadFormData();
                 ViewBag.Ord_No = ordNo;
                 ViewBag.IsEdit = true;
@@ -549,7 +549,7 @@ namespace TotalDev.Controllers
             }
         }
         [HttpGet]
-        public async Task<IActionResult> OrderShow(DateTime? fromDate,DateTime? toDate)
+        public async Task<IActionResult> OrderShow(DateTime? fromDate, DateTime? toDate)
         {
             var from = fromDate?.Date ?? DateTime.Today;
             var to = toDate?.Date ?? DateTime.Today;
@@ -567,7 +567,7 @@ namespace TotalDev.Controllers
                 });
             }
 
-            var orders = await _orderService.GetOrdersByDateRangeAsync(from,to);
+            var orders = await _orderService.GetOrdersByDateRangeAsync(from, to);
 
             var model = BuildOrderShowReport(orders, from, to);
 
@@ -587,18 +587,32 @@ namespace TotalDev.Controllers
                 ToDate = to
             };
 
-            // Get all unique products from selected orders
+            //// Get all unique products from selected orders
+            //var itemColumns = orders
+            //    .SelectMany(o => o.Items)
+            //    .Where(i => i.Product != null)
+            //    .GroupBy(i => i.Item_Id)
+            //    .Select(g => new OrderShowItemColumn
+            //    {
+            //        ItemId = g.Key,
+            //        ItemName = g.First().Product!.ItemName
+            //    })
+            //    .OrderBy(x => x.ItemName)
+            //    .ToList();
+
+            //model.ItemColumns = itemColumns;
             var itemColumns = orders
-                .SelectMany(o => o.Items)
-                .Where(i => i.Product != null)
-                .GroupBy(i => i.Item_Id)
-                .Select(g => new OrderShowItemColumn
-                {
-                    ItemId = g.Key,
-                    ItemName = g.First().Product!.ItemName
-                })
-                .OrderBy(x => x.ItemName)
-                .ToList();
+    .SelectMany(o => o.Items)
+    .Where(i => i.Product != null)
+    .GroupBy(i => i.Item_Id)
+    .Select(g => new OrderShowItemColumn
+    {
+        ItemId = g.Key,
+        ItemName = g.First().Product!.ItemName,
+        Guj_ItemName = g.First().Product!.Guj_ItemName ?? ""
+    })
+    .OrderBy(x => x.DisplayItemName)
+    .ToList();
 
             model.ItemColumns = itemColumns;
 
@@ -608,6 +622,7 @@ namespace TotalDev.Controllers
                 {
                     Ord_No = order.Ord_No,
                     CustomerName = order.Customer?.CustName ?? "",
+                    Guj_CustomerName = order.Customer?.Guj_CustName ?? "",
                     TotalQty = order.TotalQty,
                     TotalAmount = order.TotalAmount
                 };
@@ -666,7 +681,10 @@ namespace TotalDev.Controllers
                 {
                     page.Size(PageSizes.A4.Landscape());
                     page.Margin(20);
-                    page.DefaultTextStyle(x => x.FontSize(8));
+                    // page.DefaultTextStyle(x => x.FontSize(8));
+                    page.DefaultTextStyle(x =>
+     x.FontFamily("Noto Sans Gujarati").FontSize(8)
+ );
 
                     page.Header()
                         .Column(column =>
@@ -716,10 +734,15 @@ namespace TotalDev.Controllers
                                 header.Cell().Element(HeaderStyle)
                                     .Text("Customer Name").Bold();
 
+                                //foreach (var item in model.ItemColumns)
+                                //{
+                                //    header.Cell().Element(HeaderStyle)
+                                //        .Text(item.ItemName).Bold();
+                                //}
                                 foreach (var item in model.ItemColumns)
                                 {
                                     header.Cell().Element(HeaderStyle)
-                                        .Text(item.ItemName).Bold();
+                                        .Text(item.DisplayItemName).Bold();
                                 }
 
                                 header.Cell().Element(HeaderStyle)
@@ -736,7 +759,7 @@ namespace TotalDev.Controllers
                                     .Text(order.Ord_No?.ToString() ?? "");
 
                                 table.Cell().Element(CellStyle)
-                                    .Text(order.CustomerName);
+                                    .Text(order.DisplayCustomerName);
 
                                 foreach (var item in model.ItemColumns)
                                 {

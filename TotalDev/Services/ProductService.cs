@@ -35,6 +35,7 @@ public class ProductService(AppDbContext db)
 
         existing.ItemCode = product.ItemCode;
         existing.ItemName = product.ItemName;
+        existing.Guj_ItemName = product.Guj_ItemName;
         existing.Unit = product.Unit;
         existing.Qty = product.Qty;
         existing.MRP = product.MRP;

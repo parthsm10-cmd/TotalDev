@@ -14,6 +14,10 @@ public class Product
     [StringLength(100)]
     public string ItemName { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Gujarati item name is required")]
+    [StringLength(100)]
+    public string Guj_ItemName { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "Please enter unit")]
     [StringLength(20)]
     public string Unit { get; set; } = string.Empty;

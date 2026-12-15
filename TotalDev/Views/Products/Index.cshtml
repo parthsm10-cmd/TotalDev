@@ -337,6 +337,16 @@
                                required
                                value="@editProduct?.ItemName" />
                     </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="Guj_ItemName">Gujarati Item Name *</label>
+                        <input id="Guj_ItemName"
+                               name="Guj_ItemName"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Enter Gujarati item name"
+                               required
+                               value="@editProduct?.Guj_ItemName" />
+                    </div>
 
                     <div class="col-md-4">
                         <label class="form-label" for="Unit">Unit *</label>
@@ -455,6 +465,7 @@
                     <tr>
                         <th>Item Code</th>
                         <th>Item Name</th>
+                        <th>Gujarati Item Name</th>
                         <th>Unit</th>
                         <th>Qty</th>
                         <th>MRP</th>
@@ -475,6 +486,9 @@
 
                                 <td>
                                     <span class="item-name">@item.ItemName</span>
+                                </td>
+                                <td>
+                                    <span class="item-name">@item.Guj_ItemName</span>
                                 </td>
 
                                 <td>

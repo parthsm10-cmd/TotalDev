@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Drawing;
 using TotalDev.Data;
 using TotalDev.Services;
 
@@ -21,6 +22,23 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     {
         sqlOptions.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
     }));
+
+// Gujarati Font Registration
+FontManager.RegisterFont(
+    File.OpenRead(Path.Combine(
+        AppContext.BaseDirectory,
+        "Fonts",
+        "NotoSansGujarati-Bold.ttf"))
+);
+
+FontManager.RegisterFont(
+    File.OpenRead(Path.Combine(
+        AppContext.BaseDirectory,
+        "Fonts",
+        "NotoSansGujarati-Regular.ttf"))
+);
+
+
 
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<UserService>();

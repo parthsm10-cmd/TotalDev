@@ -11,6 +11,10 @@ public class Customer
     [StringLength(100)]
     public string CustName { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Gujarati customer name is required")]
+    [StringLength(100)]
+    public string Guj_CustName { get; set; } = string.Empty;
+
     [StringLength(20)]
     public string Mobile { get; set; } = string.Empty;
 

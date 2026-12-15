@@ -24,7 +24,14 @@ namespace TotalDev.Models
 
         public string ItemName { get; set; } = "";
 
+        public string Guj_ItemName { get; set; } = "";
+
         public decimal TotalQty { get; set; }
+
+        public string DisplayItemName =>
+       !string.IsNullOrWhiteSpace(Guj_ItemName)
+           ? Guj_ItemName
+           : ItemName;
     }
 
     public class OrderShowRow
@@ -33,11 +40,18 @@ namespace TotalDev.Models
 
         public string CustomerName { get; set; } = "";
 
+        public string Guj_CustomerName { get; set; } = "";
+
         public Dictionary<int, decimal> ItemQty { get; set; }
             = new();
 
         public decimal TotalQty { get; set; }
 
         public decimal TotalAmount { get; set; }
+
+        public string DisplayCustomerName =>
+      !string.IsNullOrWhiteSpace(Guj_CustomerName)
+          ? Guj_CustomerName
+          : CustomerName;
     }
 }

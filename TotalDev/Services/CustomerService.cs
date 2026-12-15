@@ -30,6 +30,7 @@ public class CustomerService(AppDbContext db)
         if (existing is null) return false;
 
         existing.CustName = customer.CustName;
+        existing.Guj_CustName = customer.Guj_CustName;
         existing.Mobile = customer.Mobile;
         existing.City = customer.City;
         existing.Address = customer.Address;
