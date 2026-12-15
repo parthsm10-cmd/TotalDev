@@ -457,7 +457,36 @@
             }
     }
 </style>
+<script>
+    let isOrderSubmitting = false;
 
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.querySelector("form");
+        const saveButton = document.getElementById("btnSaveOrder");
+
+        if (!form || !saveButton) return;
+
+        form.addEventListener("submit", function (e) {
+
+            if (isOrderSubmitting) {
+                e.preventDefault();
+                return false;
+            }
+
+            if (!form.checkValidity()) {
+                return;
+            }
+
+            isOrderSubmitting = true;
+
+            saveButton.disabled = true;
+
+            saveButton.innerText =
+                "@(ViewBag.IsEdit == true ? "Updating Order..." : "Saving Order...")";
+        });
+    });
+</script>
 <div class="order-page">
     <div class="container-fluid">
         <div class="order-content">
@@ -704,10 +733,14 @@
                                         disabled>
                                             Place Order · ₹<span id="footerAmount">0.00</span>
                                         </button> *@
-                        <button type="submit" class="btn btn-primary">
+                        @* <button type="submit" class="btn btn-primary">
+                            @(ViewBag.IsEdit == true ? "Update Order" : "Save Order")
+                        </button> *@
+                        <button type="submit"
+                                id="btnSaveOrder"
+                                class="btn btn-primary">
                             @(ViewBag.IsEdit == true ? "Update Order" : "Save Order")
                         </button>
-
                     </div>
 
                 </div>
@@ -917,4 +950,5 @@
         })();
     </script>
 }
+
             
