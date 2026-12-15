@@ -47,12 +47,12 @@ public class ProductService(AppDbContext db)
         return true;
     }
 
-    public async Task<bool> DeleteAsync(string id)
+    public async Task<bool> DeleteAsync(int id)
     {
-        var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id);
+        var product = await db.Products.FirstOrDefaultAsync(p => p.ItemCode == id);
         if (product is null) return false;
         db.Products.Remove(product);
-        await db.SaveChangesAsync();
+        db.SaveChanges();
         return true;
     }
 

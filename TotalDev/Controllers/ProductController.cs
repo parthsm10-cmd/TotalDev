@@ -109,11 +109,11 @@ public class ProductsController : Controller
     // Delete
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string id)
+    public async Task<IActionResult> Delete(int ItemCode)
     {
         try
         {
-            if (!await _service.DeleteAsync(id))
+            if (!await _service.DeleteAsync(ItemCode))
                 return NotFound();
 
             TempData["Success"] = "Product deleted successfully!";
